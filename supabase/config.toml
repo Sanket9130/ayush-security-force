@@ -1,0 +1,5 @@
+project_id = "ayush-security"
+
+[functions.submit]
+verify_jwt = false
+

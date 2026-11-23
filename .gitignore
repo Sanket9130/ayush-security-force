@@ -1,0 +1,8 @@
+.env
+.env.*
+test-creds.json
+node_modules/
+.playwright/
+test-results/
+_backups/
+antigravity.env
