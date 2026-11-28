@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Admin – Ayush Security Force</title>
+<style>
+:root{--navy:#101C2C;--gold:#D5AD55;--bg:#F5F6F8;--card:#fff;--text:#17191D;--muted:#5b6472;--line:#e3e6eb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Inter,sans-serif;background:var(--bg);color:var(--text)}
+[hidden]{display:none!important}
+header{background:var(--navy);color:#fff;display:flex;gap:16px;align-items:center;padding:12px 20px;flex-wrap:wrap}
+header b{color:var(--gold);letter-spacing:.06em}header nav{display:flex;gap:6px;flex:1}
+button,select,input,textarea{font:inherit}
+.tab,.btn{border:1px solid transparent;border-radius:8px;padding:8px 14px;cursor:pointer;background:transparent;color:#fff}
+.tab[aria-selected=true]{background:var(--gold);color:var(--navy);font-weight:600}
+.btn{background:var(--gold);color:var(--navy);font-weight:600}.btn.o{background:none;border-color:#fff;color:#fff}
+.btn.acc{background:#10b981;color:#fff;border-color:#059669}.btn.acc:hover{background:#059669}
+.btn.del{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.btn.del:hover{background:#fecaca}
+main{max-width:1180px;margin:20px auto;padding:0 16px}
+.bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.bar input,.bar select{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.bar input{flex:1;min-width:200px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse}th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+tbody tr{cursor:pointer}tbody tr:hover{background:#faf6ea}
+.pill{padding:3px 12px;border-radius:99px;font-size:12px;font-weight:600;background:#e8ecf2;display:inline-flex;align-items:center;gap:4px}
+.pill.new{background:#fde9c0;color:#92400e}
+.pill.contacted{background:#d7e8ff;color:#1e40af}
+.pill.in_progress{background:#e4dbff;color:#5b21b6}
+.pill.completed,.pill.closed{background:#d1fae5;color:#065f46;border:1px solid #10b981}
+#dr{position:fixed;inset:0 0 0 auto;width:min(480px,100%);background:var(--card);box-shadow:-10px 0 40px rgba(0,0,0,.2);padding:22px;overflow:auto;z-index:5}
+#dr .dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+#dr .dr-head h2{margin:0;font-size:20px;word-break:break-word}
+#dr .dr-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#dr .banner-acc{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 14px;border-radius:8px;font-weight:600;display:flex;align-items:center;gap:8px;margin:12px 0}
+#dr .field{display:grid;grid-template-columns:105px 1fr;gap:6px 12px;margin:10px 0;align-items:center}
+#dr .field label{color:var(--muted);font-size:13px;font-weight:500}
+#dr .field input,#dr .field select,#dr .field textarea,.set input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+#dr .field textarea{resize:vertical}
+#dr .dr-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#lg{max-width:360px;margin:12vh auto;background:var(--card);padding:28px;border-radius:14px;border:1px solid var(--line)}#lg h1{margin:0 0 16px;font-size:20px}#lg input{width:100%;padding:11px;margin:6px 0 12px;border:1px solid var(--line);border-radius:8px}
+.err{color:#c0262d;min-height:20px}.set{display:grid;gap:12px;max-width:520px;background:var(--card);padding:20px;border:1px solid var(--line);border-radius:12px}
+</style></head><body>
+<div id="lg"><h1>Ayush Security Force · Admin</h1>
+<form id="lf"><label>Email<input id="em" type="email" autocomplete="username" required></label>
+<label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+<button class="btn" style="width:100%;padding:11px">Sign in</button><p class="err" id="le" role="alert"></p></form></div>
+
+<div id="app" hidden>
+<header><b>AYUSH SECURITY FORCE</b><nav id="tabs">
+<button class="tab" data-t="inquiries" aria-selected="true">Inquiries</button>
+<button class="tab" data-t="career_applications" aria-selected="false">Applications</button>
+<button class="tab" data-t="settings" aria-selected="false">Settings</button></nav>
+<button class="btn o" id="out">Sign out</button></header>
+<main><div id="list"><div class="bar"><input id="q" placeholder="Search name, phone (+91), organisation, location…" aria-label="Search">
+<select id="sf" aria-label="Status">
+<option value="">All statuses</option>
+<option value="new">New</option>
+<option value="contacted">Contacted</option>
+<option value="in_progress">In Progress</option>
+<option value="completed">Completed ✓</option>
+<option value="closed">Closed</option>
+</select></div>
+<div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><p id="ct" class="err" style="color:var(--muted)"></p></div>
+<div id="settings" hidden><form class="set" id="sform"></form></div></main>
+<aside id="dr" hidden></aside></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL="https://dkpcwjpghctqllrwmbpm.supabase.co",SUPABASE_ANON_KEY="sb_publishable_j5UCTkowLzr7zPYPwWItCQ_WfZa5Anu";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY),$=i=>document.getElementById(i);
+const ST={new:"New",contacted:"Contacted",in_progress:"In Progress",completed:"Completed ✓",closed:"Completed ✓"};
+let tab="inquiries",rows=[];
+const el=(t,p={},k=[])=>{const e=Object.assign(document.createElement(t),p);k.forEach(c=>e.append(c));return e};
+const fmt=d=>new Date(d).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+const fmtPhone=p=>{
+ if(!p)return"–";
+ const d=String(p).replace(/\D/g,"").replace(/^(91|0)/,"");
+ return d.length===10?`+91 ${d.slice(0,5)} ${d.slice(5)}`:(String(p).startsWith("+")?String(p):`+91 ${p}`);
+};
+const COLS={
+ inquiries:[["created_at","Date"],["name","Name"],["phone","Mobile"],["service","Service"],["location","Location"],["status","Status"]],
+ career_applications:[["created_at","Date"],["name","Name"],["phone","Mobile"],["position","Position"],["location","Location"],["status","Status"]]
+};
+
+async function enter(){
+ const {data:{user}}=await sb.auth.getUser();if(!user)return;
+ const {data}=await sb.from("admin_profiles").select("user_id,role").eq("user_id",user.id).maybeSingle();
+ if(!data||data.role!=="admin"){await sb.auth.signOut();$("le").textContent="This account is not authorised as an administrator.";return}
+ $("lg").hidden=true;$("app").hidden=false;load();
+}
+$("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";
+ const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+ if(error)$("le").textContent="Invalid email or password.";else enter()};
+$("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;tab=b.dataset.t;
+ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));closeDr();load()};
+$("q").oninput=draw;$("sf").onchange=load;
+
+async function load(){
+ const s=tab==="settings";$("list").hidden=s;$("settings").hidden=!s;
+ if(s)return loadSettings();
+ let q=sb.from(tab).select("*").order("created_at",{ascending:false}).limit(500);
+ if($("sf").value)q=q.eq("status",$("sf").value);
+ const {data,error}=await q;rows=error?null:data;draw(error);
+}
+
+function draw(err){
+ if(err||!rows){$("ct").textContent="Could not load data.";return}
+ const t=$("q").value.trim().toLowerCase(),cols=COLS[tab];
+ const list=rows.filter(r=>!t||[r.name,r.phone,fmtPhone(r.phone),r.organization,r.location,r.service,r.position,r.email].join(" ").toLowerCase().includes(t));
+ $("th").replaceChildren(el("tr",{},cols.map(c=>el("th",{textContent:c[1]}))));
+ $("tb").replaceChildren(...list.map(r=>{
+  const tr=el("tr",{tabIndex:0},cols.map(([k])=>{
+   if(k==="status"){
+    const isComp=r.status==="completed"||r.status==="closed";
+    return el("td",{},[el("span",{className:"pill "+(isComp?"completed":r.status),textContent:isComp?"✓ Completed":(ST[r.status]||r.status)})]);
+   }
+   if(k==="created_at")return el("td",{},[document.createTextNode(fmt(r[k]))]);
+   if(k==="phone")return el("td",{},[document.createTextNode(fmtPhone(r[k]))]);
+   return el("td",{},[document.createTextNode(r[k]||"–")]);
+  }));
+  tr.onclick=()=>openDr(r);tr.onkeydown=e=>{if(e.key==="Enter")openDr(r)};return tr;
+ }));
+ $("ct").textContent=list.length+" shown";
+}
+
+function closeDr(){$("dr").hidden=true}
+
+function openDr(r){
+ const isAccepted=r.status==="completed"||r.status==="closed";
+ const rawMobile=String(r.phone||"").replace(/\D/g,"").replace(/^(91|0)/,"");
+
+ const h2=el("h2",{textContent:r.name||"Record details"});
+ const closeBtn=el("button",{className:"btn o",textContent:"✕",style:"color:var(--text);font-size:18px;padding:4px 10px",onclick:closeDr});
+ const drHead=el("div",{className:"dr-head"},[h2,closeBtn]);
+
+ const accBtn=el("button",{className:"btn acc",textContent:"Accept Request ✓"});
+ accBtn.onclick=async()=>{
+  accBtn.disabled=true;accBtn.textContent="Updating…";
+  const {error}=await sb.from(tab).update({status:"completed"}).eq("id",r.id);
+  accBtn.disabled=false;accBtn.textContent="Accept Request ✓";
+  if(error){msg.textContent="Failed to update status.";return}
+  r.status="completed";draw();openDr(r);
+ };
+
+ const callBtn=el("a",{className:"btn",textContent:"Call",href:"tel:+91"+rawMobile,style:"text-decoration:none"});
+ const waBtn=el("a",{className:"btn",textContent:"WhatsApp",href:"https://wa.me/91"+rawMobile,target:"_blank",rel:"noopener",style:"text-decoration:none"});
+ const actionsList=[accBtn,callBtn,waBtn];
+
+ if(tab==="career_applications"&&r.resume_path){
+  const resBtn=el("button",{className:"btn",textContent:"Open resume"});
+  resBtn.onclick=async()=>{
+   const {data,error}=await sb.storage.from("resumes").createSignedUrl(r.resume_path,60);
+   if(error||!data)msg.textContent="Resume file not accessible.";else window.open(data.signedUrl,"_blank","noopener");
+  };
+  actionsList.push(resBtn);
+ }
+ const drActions=el("div",{className:"dr-actions"},actionsList);
+
+ const inputs={};
+ const addField=(lbl,key,tag="input",attrs={})=>{
+  const inp=el(tag,{value:r[key]??(attrs.defaultValue||""),...attrs});
+  inputs[key]=inp;
+  return el("div",{className:"field"},[el("label",{textContent:lbl}),inp]);
+ };
+
+ const fields=[];
+ fields.push(el("div",{className:"field"},[el("label",{textContent:"Received"}),el("span",{style:"font-size:13px;color:var(--muted)"},[document.createTextNode(fmt(r.created_at))])]));
+ fields.push(addField("Full Name","name","input",{required:true}));
+ fields.push(addField("Mobile (+91)","phone","input",{value:fmtPhone(r.phone),required:true}));
+
+ if(tab==="inquiries"){
+  fields.push(addField("Email","email","input",{type:"email"}));
+  fields.push(addField("Organisation","organization","input"));
+  fields.push(addField("Service","service","input"));
+  fields.push(addField("Location","location","input"));
+  fields.push(addField("Guards","guards","input",{type:"number",min:"0"}));
+  fields.push(addField("Requirements","message","textarea",{rows:3}));
+ }else{
+  fields.push(addField("Position","position","input"));
+  fields.push(addField("Location","location","input"));
+  fields.push(addField("Experience","experience","input"));
+ }
+
+ const statusSel=el("select",{},[
+  el("option",{value:"new",textContent:"New",selected:r.status==="new"}),
+  el("option",{value:"contacted",textContent:"Contacted",selected:r.status==="contacted"}),
+  el("option",{value:"in_progress",textContent:"In Progress",selected:r.status==="in_progress"}),
+  el("option",{value:"completed",textContent:"Completed ✓",selected:r.status==="completed"||r.status==="closed"}),
+  el("option",{value:"closed",textContent:"Closed",selected:r.status==="closed"&&r.status!=="completed"})
+ ]);
+ inputs["status"]=statusSel;
+ fields.push(el("div",{className:"field"},[el("label",{textContent:"Status"}),statusSel]));
+
+ const notesTa=el("textarea",{rows:4,value:r.admin_notes||"",placeholder:"Internal administrative notes…"});
+ inputs["admin_notes"]=notesTa;
+ fields.push(el("div",{className:"field"},[el("label",{textContent:"Internal notes"}),notesTa]));
+
+ const msg=el("p",{className:"err",style:"margin:10px 0"});
+
+ const saveBtn=el("button",{className:"btn",textContent:"Save changes"});
+ saveBtn.onclick=async()=>{
+  msg.textContent="";
+  const rawP=inputs.phone.value.replace(/\D/g,"").replace(/^(91|0)/,"");
+  if(!/^[6-9]\d{9}$/.test(rawP)){
+   msg.textContent="Please enter a valid 10-digit Indian mobile number.";return;
+  }
+  saveBtn.disabled=true;saveBtn.textContent="Saving…";
+
+  const payload=tab==="inquiries"?{
+   name:inputs.name.value.trim()||r.name,
+   phone:rawP,
+   email:inputs.email.value.trim()||null,
+   organization:inputs.organization.value.trim()||null,
+   service:inputs.service.value.trim()||null,
+   location:inputs.location.value.trim()||null,
+   guards:parseInt(inputs.guards.value,10)||null,
+   message:inputs.message.value.trim()||null,
+   status:inputs.status.value,
+   admin_notes:inputs.admin_notes.value.trim()||null
+  }:{
+   name:inputs.name.value.trim()||r.name,
+   phone:rawP,
+   position:inputs.position.value.trim()||null,
+   location:inputs.location.value.trim()||null,
+   experience:inputs.experience.value.trim()||null,
+   status:inputs.status.value,
+   admin_notes:inputs.admin_notes.value.trim()||null
+  };
+
+  const {error}=await sb.from(tab).update(payload).eq("id",r.id);
+  saveBtn.disabled=false;saveBtn.textContent="Save changes";
+  if(error){msg.textContent="Save failed: "+(error.message||"Permission error.");return}
+  Object.assign(r,payload);
+  draw();
+  msg.style.color="#065f46";
+  msg.textContent="Changes saved successfully ✓";
+  setTimeout(()=>{if(!$("dr").hidden&&msg.textContent.includes("Changes saved"))msg.textContent="";},3000);
+ };
+
+ const delBtn=el("button",{className:"btn del",textContent:"Delete record"});
+ delBtn.onclick=async()=>{
+  if(!confirm(`Are you sure you want to permanently delete the record for "${r.name}"? This action cannot be undone.`))return;
+  delBtn.disabled=true;delBtn.textContent="Deleting…";
+  if(tab==="career_applications"&&r.resume_path){
+   await sb.storage.from("resumes").remove([r.resume_path]).catch(()=>{});
+  }
+  const {error}=await sb.from(tab).delete().eq("id",r.id);
+  if(error){
+   delBtn.disabled=false;delBtn.textContent="Delete record";
+   msg.textContent="Could not delete: "+(error.message||"Permission denied.");return;
+  }
+  rows=rows.filter(x=>x.id!==r.id);
+  draw();closeDr();
+ };
+
+ const drFoot=el("div",{className:"dr-foot"},[saveBtn,delBtn]);
+
+ const contents=[drHead];
+ if(isAccepted){
+  contents.push(el("div",{className:"banner-acc"},[document.createTextNode("✓ Request Accepted & Completed")]));
+ }
+ contents.push(drActions,...fields,msg,drFoot);
+ $("dr").replaceChildren(...contents);
+ $("dr").hidden=false;
+}
+
+const SET=[["phone","Primary phone"],["phone_secondary","Secondary phone"],["whatsapp","WhatsApp number (digits, with 91)"],["email","Contact email"],["address","Office address"]];
+async function loadSettings(){
+ const {data}=await sb.from("website_settings").select("key,value"),m=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
+ const f=$("sform"),msg=el("p",{className:"err"});
+ f.replaceChildren(...SET.map(([k,l])=>el("label",{textContent:l},[el("input",{name:k,value:m[k]||"",maxLength:500})])),el("button",{className:"btn",textContent:"Save settings"}),msg);
+ f.onsubmit=async e=>{e.preventDefault();
+  const {error}=await sb.from("website_settings").upsert(SET.map(([k])=>({key:k,value:f.elements[k].value.trim()||"-",updated_at:new Date().toISOString()})));
+  msg.style.color=error?"":"green";msg.textContent=error?"Save failed.":"Saved."};
+}
+enter();
+</script></body></html>

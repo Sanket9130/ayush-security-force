@@ -10,7 +10,7 @@ Professional security services since 1991. Fully configured Supabase backend, ha
 * **Edge Function Endpoint**: `https://dkpcwjpghctqllrwmbpm.supabase.co/functions/v1/submit`
 * **Local Website**: `http://localhost:3000` (`npx serve site -l 3000` or `node local-servers.js`)
 * **Local Admin Dashboard**: `http://localhost:3001` (`npx serve admin -l 3001` or `node local-servers.js`)
-* **Production Deployment (Vercel)**: Pending deployment with user's `VERCEL_TOKEN` (see Section 6).
+* **Production Deployment (Cloudflare Workers Static Assets)**: Configured via `wrangler.jsonc` serving `./public` (see Section 6).
 
 ---
 
@@ -74,25 +74,30 @@ Only users who exist in **both** Supabase Auth and `admin_profiles` can access t
   ```bash
   npx supabase functions deploy submit --project-ref dkpcwjpghctqllrwmbpm --no-verify-jwt --yes
   ```
-- **Updating Secrets (e.g. ALLOWED_ORIGINS after Vercel deploy)**:
+- **Updating Secrets (e.g. ALLOWED_ORIGINS after Cloudflare deploy)**:
   ```bash
-  npx supabase secrets set ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,https://<your-vercel-domain>" --project-ref dkpcwjpghctqllrwmbpm
+  npx supabase secrets set ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,https://<your-cloudflare-domain>" --project-ref dkpcwjpghctqllrwmbpm
   ```
 
 ---
 
-## 6. Production Deployment Instructions (Vercel)
+## 6. Production Deployment Instructions (Cloudflare Workers Static Assets)
 
-When ready to deploy, run the following commands with your Vercel token:
+The `public/` directory contains only the live static files (`public/index.html` for `/` and `public/admin/index.html` for `/admin` and `/admin/`), plus `public/_headers` for security headers.
+
+When ready to deploy, run:
 
 ```bash
-# 1. Deploy the project to Vercel (root serves site/, /admin serves admin/):
-npx vercel deploy --prod --token <YOUR_VERCEL_TOKEN>
+# 1. Authenticate with Cloudflare (if not already logged in):
+npx wrangler login
 
-# 2. Add the live production URL to Supabase Edge Function ALLOWED_ORIGINS:
-npx supabase secrets set ALLOWED_ORIGINS="https://<your-deployed-domain>" --project-ref dkpcwjpghctqllrwmbpm
+# 2. Deploy to Cloudflare Workers Static Assets:
+npx wrangler deploy
 
-# 3. Verify deployment by submitting a test inquiry from the live site, then delete the test row.
+# 3. Add the live production URL (workers.dev and/or custom domain) to Supabase Edge Function ALLOWED_ORIGINS:
+npx supabase secrets set ALLOWED_ORIGINS="https://<your-cloudflare-domain>" --project-ref dkpcwjpghctqllrwmbpm
+
+# 4. Verify deployment by testing /, /admin, /admin/, and submitting a test inquiry from the live site (then delete the test row).
 ```
 
 ---

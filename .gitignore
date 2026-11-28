@@ -6,3 +6,4 @@ node_modules/
 test-results/
 _backups/
 antigravity.env
+.wrangler/
